@@ -21,7 +21,9 @@ The city is my year on GitHub. Each sector is a month and each building is a day
 
 ## Stack
 
-<p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-app-night.svg"><img width="491" src="assets/stack-app-day.svg" alt="Services: Java, Spring Boot, Node, Express, Python, FastAPI. Interface: React, Next.js, TypeScript, Tailwind."></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-ops-night.svg"><img width="345" src="assets/stack-ops-day.svg" alt="Data: PostgreSQL, MySQL, MongoDB, Redis. Delivery: Docker, Kubernetes, Jenkins."></picture>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-backend-night.svg"><img width="420" src="assets/stack-backend-day.svg" alt="Backend: Java, Spring Boot, Python, FastAPI, Node, Express."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-frontend-night.svg"><img width="420" src="assets/stack-frontend-day.svg" alt="Frontend: React, Next.js, Tailwind, TypeScript, JavaScript, HTML."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-data-night.svg"><img width="420" src="assets/stack-data-day.svg" alt="Data and ML: PostgreSQL, MySQL, pandas, MongoDB, Redis, scikit-learn."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-delivery-night.svg"><img width="420" src="assets/stack-delivery-day.svg" alt="Delivery: Docker, Kubernetes, GitHub Actions, Jenkins, Git, Postman."></picture>
 </p>

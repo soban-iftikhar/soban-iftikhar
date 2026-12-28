@@ -7,12 +7,12 @@ const AVE = 1.3, COLS = 4, ROWS = 3, SW = 7, SD = 6;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const day = {
-  bg: '#f5f2f9', hill: '#c3b3da', road: '#e6ddf1', slab: '#fbf9fd', plot: '#ece5f5', tree: '#b9a3d8', ink: '#1d1429', soft: '#64587a',
-  shadow: '#2a1840', edge: '#7d62a6', walls: ['#e9dff6', '#cdb6ea', '#a884d6', '#8353bd', '#5f2f9e'], glass: ['#b9a3d8', '#9a7cc6', '#7c55b3', '#5f3696', '#43206f'], lit: null, gold: '#c98a1b', stone: '#e3d8f2',
+  bg: '#f4f7fa', hill: '#b4c5d6', road: '#dfe7ef', slab: '#ffffff', plot: '#eaf0f5', tree: '#8fbfb8', ink: '#0f1b2d', soft: '#526479',
+  shadow: '#10233c', edge: '#4d6b8c', walls: ['#d5ebe8', '#8fcfca', '#3f9fb0', '#2468a8', '#173f7d'], glass: ['#9cc4c0', '#5aa6a4', '#25768a', '#154a80', '#0d2a59'], lit: null, gold: '#e0a52c', stone: '#e4ecf4',
 };
 const night = {
-  bg: '#130e1c', hill: '#45365f', road: '#1e172b', slab: '#251c36', plot: '#1c1529', tree: '#43345f', ink: '#f5f1fa', soft: '#aa9cc0',
-  shadow: '#08050d', edge: '#0f0a17', walls: ['#3f3060', '#553d86', '#7050ae', '#9068d6', '#b48cf2'], glass: ['#2a2041', '#38285a', '#4a3477', '#5f4394', '#7a59b5'], lit: '#f3cf86', gold: '#f0b94a', stone: '#a88fd0',
+  bg: '#0d1117', hill: '#2b3a4d', road: '#151c26', slab: '#1c2632', plot: '#141b24', tree: '#2c5a58', ink: '#f0f6fc', soft: '#9aabbe',
+  shadow: '#05080c', edge: '#0a0f16', walls: ['#20444c', '#23686e', '#2a8fa0', '#3d8fdb', '#86bdf8'], glass: ['#142d33', '#164449', '#1a5f6c', '#245f9a', '#4f86c4'], lit: '#ffd98a', gold: '#f2bd4b', stone: '#8fb0d0',
 };
 // More done in a day: taller, and a deeper shade.
 const level = c => c > 20 ? 4 : c > 10 ? 3 : c > 5 ? 2 : c > 2 ? 1 : 0;

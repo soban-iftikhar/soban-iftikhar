@@ -3,9 +3,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Iso, text, width, n, mix } from './iso.mjs';
 
+// Three jewels, each with one job: sapphire for services, teal for data, gold for the piece that matters most.
 const themes = {
-  day: { bg: '#f5f2f9', ink: '#1d1429', soft: '#64587a', grid: '#e8e0f2', a: '#d3bfee', flow: '#8d74b3', edge: '#6b4f96', shadow: '#2a1840', rim: '#d9ccea', accent: '#5f2f9e', on: '#ffffff', cast: .12, right: .26 },
-  night: { bg: '#130e1c', ink: '#f5f1fa', soft: '#aa9cc0', grid: '#1e172b', a: '#614797', flow: '#8a72b5', edge: '#0f0a17', shadow: '#08050d', rim: '#3a2d52', accent: '#b48cf2', on: '#1b0f2e', cast: .6, right: .4 },
+  day: { bg: '#f4f7fa', ink: '#0f1b2d', soft: '#526479', grid: '#e4ebf2', a: '#6fa3dc', data: '#4db3aa', hi: '#eab03a', flow: '#6d86a3', edge: '#2c4a70', shadow: '#10233c', rim: '#d1dbe6', accent: '#1f5fa8', on: '#ffffff', dot: '#ffffff', cast: .12, right: .3 },
+  night: { bg: '#0d1117', ink: '#f0f6fc', soft: '#9aabbe', grid: '#161d27', a: '#3a78bf', data: '#2a9489', hi: '#f2bd4b', flow: '#6f8aa8', edge: '#0a0f16', shadow: '#05080c', rim: '#2c3642', accent: '#5ea6f0', on: '#07192e', dot: '#cfe6ff', cast: .6, right: .4 },
 };
 
 // Every card shares one sheet: same size, same margins, same three sizes of type.
@@ -31,10 +32,10 @@ function card(file, title, note, { nodes, flows = [], marks = [] }) {
       s += `<path d="${d}" stroke="${hot ? T.accent : T.flow}" stroke-width="2" fill="none" opacity="${hot ? .4 : .55}"/><path class="f" d="${d}" stroke="${hot ? T.accent : T.ink}" stroke-width="${hot ? 4.4 : 3}" stroke-linecap="round" stroke-dasharray="1 17" fill="none"/>`;
     }
     for (const q of [...nodes].sort((a, b) => a.x + a.y + (a.w + a.d) / 2 - b.x - b.y - (b.w + b.d) / 2)) {
-      const c = q.accent ? T.accent : T.a, { x, y, w: W, d: D, h: H } = q;
+      const c = q.accent ? T.hi : q.data || q.kind === 'store' ? T.data : T.a, { x, y, w: W, d: D, h: H } = q;
       if (q.kind === 'store') for (let i = 0; i < 3; i++) s += g.cyl(x + W / 2, y + D / 2, i * H / 3, W / 2, H / 3 - .07, c, i === 2 ? c : mix(c, T.shadow, .12));
       else if (q.kind === 'layers') for (let i = 0; i < q.n; i++) { const z = i * H / q.n, t = H / q.n - .12; s += g.box(x, y, z, W, D, t, c); }
-      else if (q.kind === 'steps') for (let i = 0; i < q.n; i++) { const z = i * H / q.n, t = H / q.n, m = i * q.inset, c2 = q.tip && i === q.n - 1 ? T.accent : c; s += g.box(x + m, y + m, z, W - 2 * m, D - 2 * m, t, c2); }
+      else if (q.kind === 'steps') for (let i = 0; i < q.n; i++) { const z = i * H / q.n, t = H / q.n, m = i * q.inset, c2 = q.tip && i === q.n - 1 ? T.hi : c; s += g.box(x + m, y + m, z, W - 2 * m, D - 2 * m, t, c2); }
       else if (q.kind === 'bars') for (let i = 0; i < 3; i++) s += g.box(x + i * W / 3, y, 0, W / 3 - .12, D, H * (i + 1.2) / 3.2, c);
       else if (q.kind === 'chip') { for (let i = 0; i < 5; i++) s += g.box(x + .2 + i * .32, y - .2, 0, .12, D + .4, .08, c) + g.box(x - .2, y + .2 + i * .32, 0, W + .4, .12, .08, c); s += g.box(x, y, .06, W, D, H, c) + g.flat(x + .45, y + .45, W - .9, D - .9, mix(T.a, T.shadow, .22), H + .06); }
       else if (q.kind === 'queue') for (let i = 0; i < 5; i++) s += g.box(x + i * W / 5, y, 0, W / 5 - .12, D, H, c);
@@ -43,7 +44,7 @@ function card(file, title, note, { nodes, flows = [], marks = [] }) {
       else {
         s += g.box(x, y, 0, W, D, H, c);
         if (q.kind === 'server') for (let i = 1; i < 4; i++) s += `<path d="${path([[x, y + D, H * i / 4], [x + W, y + D, H * i / 4], [x + W, y, H * i / 4]])}" stroke="${T.edge}" stroke-width=".9" fill="none"/>`;
-        if (q.kind === 'server') s += [0, 1, 2, 3].map(i => { const [a, b] = g.p(x + .22, y + D, H * (i + .5) / 4); return `<circle cx="${n(a)}" cy="${n(b)}" r="2.6" fill="${q.accent ? T.on : T.accent}"/>`; }).join('');
+        if (q.kind === 'server') s += [0, 1, 2, 3].map(i => { const [a, b] = g.p(x + .22, y + D, H * (i + .5) / 4); return `<circle cx="${n(a)}" cy="${n(b)}" r="2.6" fill="${q.accent ? T.edge : T.dot}"/>`; }).join('');
       }
     }
     const label = (t, a, b, X, Y, anchor) => {
@@ -71,7 +72,7 @@ card('leads', 'LEADS', 'Property lead generation for Pakistan. Crawling has its 
     { id: 'sites', kind: 'queue', at: [74, 104], w: 1.7, d: 1.3, h: .6, name: 'Four portals' },
     { id: 'crawl', kind: 'server', at: [178, 156], w: 1.6, d: 1.6, h: 1.3, name: 'Crawler' },
     { id: 'pg', kind: 'store', at: [282, 104], w: 1.5, d: 1.5, h: 1.1, name: 'PostgreSQL' },
-    { id: 'redis', kind: 'queue', at: [282, 208], w: 1.7, d: 1.3, h: .6, name: 'Redis', side: 'under' },
+    { id: 'redis', kind: 'queue', data: true, at: [282, 208], w: 1.7, d: 1.3, h: .6, name: 'Redis', side: 'under' },
     { id: 'main', kind: 'server', accent: true, at: [386, 156], w: 1.6, d: 1.6, h: 1.6, name: 'Worker' },
     { id: 'wa', at: [490, 104], w: 1.3, d: 1.3, h: .6, name: 'WhatsApp' },
   ],
@@ -100,37 +101,36 @@ card('java', 'Java, from the ground up', 'A working reference, from the basics t
 const row = (y, list) => list.map((q, i) => ({ id: q.name, at: [82 + i * 132, y], w: 1.4, d: 1.4, side: 'under', drop: y + 30, ...q }));
 card('academic', 'Academic projects', 'Eight university projects in one repository, from x86 assembly up to a Kubernetes pipeline.', {
   nodes: [
-    ...row(74, [{ name: 'E-voting', kind: 'server', accent: true, h: 1.2 }, { name: 'Linux Guardian', kind: 'layers', n: 4, h: 1.2 }, { name: 'Mini CTF', kind: 'gate', w: .6, h: 1 }, { name: 'House prices', kind: 'bars', h: 1.3 }]),
+    ...row(74, [{ name: 'E-voting', kind: 'server', accent: true, h: 1.2 }, { name: 'Linux Guardian', kind: 'layers', n: 4, h: 1.2 }, { name: 'Mini CTF', kind: 'gate', w: .6, h: 1 }, { name: 'House prices', kind: 'bars', data: true, h: 1.3 }]),
     ...row(196, [{ name: 'Confessions', kind: 'client', w: 1, h: 1.1 }, { name: 'AMDA', kind: 'steps', n: 2, inset: .4, h: .8 }, { name: 'x86 game', kind: 'chip', w: 1.7, d: 1.7, h: .3 }, { name: 'Design labs', kind: 'queue', d: 1.2, h: .7 }]),
   ],
 });
 
-// ---- the stack: official logos, one row per layer, no frame ----------------
-// Two sheets side by side on a desktop, one under the other on a phone.
+// ---- the stack: official logos on one grid ----------------------------------
+// Four groups of six, on sheets as wide as the cards, so every column lines up with the page.
 const logos = JSON.parse(readFileSync(new URL('./logos.json', import.meta.url)));
 // Marks that are black or very dark get their reversed version on a dark page.
 const onDark = {
+  'pandas': a => a.replaceAll('#130754', '#ffffff'),
   'Express': a => `<g fill="#ffffff">${a}</g>`,
   'Next.js': a => `<g fill="#ffffff">${a.replaceAll('stop-color="#fff"', 'stop-color="#000"')}</g>`,
   'MySQL': a => a.replace(/#00618a/gi, '#5cb0d8'),
 };
-const sheets = {
-  'stack-app': [['Services', ['Java', 'Spring Boot', 'Node', 'Express', 'Python', 'FastAPI']], ['Interface', ['React', 'Next.js', 'TypeScript', 'Tailwind']]],
-  'stack-ops': [['Data', ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis']], ['Delivery', ['Docker', 'Kubernetes', 'Jenkins']]],
+const groups = {
+  backend: ['Backend', ['Java', 'Spring Boot', 'Python', 'FastAPI', 'Node', 'Express']],
+  frontend: ['Frontend', ['React', 'Next.js', 'Tailwind', 'TypeScript', 'JavaScript', 'HTML']],
+  data: ['Data and ML', ['PostgreSQL', 'MySQL', 'pandas', 'MongoDB', 'Redis', 'scikit-learn']],
+  delivery: ['Delivery', ['Docker', 'Kubernetes', 'GitHub Actions', 'Jenkins', 'Git', 'Postman']],
 };
 for (const [name, T] of Object.entries(themes)) {
-  for (const [file, layers] of Object.entries(sheets)) {
-    // README shows these at 491 and 345 wide, so both come out at one scale.
-    const app = file === 'stack-app', col = app ? 110 : 116, w = app ? 660 : 464, row = 150, h = layers.length * row, logo = 46;
-    const s = layers.map(([layer, items], i) => {
-      const y = i * row;
-      return text(layer, 0, y + 24, 19, { fill: T.soft }) + `<path d="M${n(width(layer, 19) + 14)} ${y + 18}H${w - 12}" stroke="${T.rim}" stroke-width="1.5"/>` + items.map((t, k) => {
-        const [box, art] = logos[t], x = k * col, draw = name === 'night' && onDark[t] ? onDark[t](art) : art;
-        if (width(t, 17) > col - 6) console.warn('stack name too long: ' + t);
-        return `<svg x="${x}" y="${y + 46}" width="${logo}" height="${logo}" viewBox="${box}">${draw}</svg>` + text(t, x, y + 118, 17, { fill: T.ink });
-      }).join('');
+  for (const [file, [title, items]] of Object.entries(groups)) {
+    const h = 178, logo = 34, cols = [0, 182, 364];
+    const s = text(title, 0, 25, 20, { font: 'display', fill: T.ink }) + `<path d="M0 41.500H${W}" stroke="${T.rim}" stroke-width="1.5"/>` + items.map((t, i) => {
+      const [box, art] = logos[t], x = cols[i % 3], y = 62 + Math.floor(i / 3) * 56, draw = name === 'night' && onDark[t] ? onDark[t](art) : art;
+      if (x + logo + 12 + width(t, LABEL) > (cols[i % 3 + 1] || W + 8) - 6) console.warn('stack name too long: ' + t);
+      return `<svg x="${x}" y="${y}" width="${logo}" height="${logo}" viewBox="${box}">${draw}</svg>` + text(t, x + logo + 12, y + 24, LABEL, { fill: T.ink });
     }).join('');
-    writeFileSync(`assets/${file}-${name}.svg`, svg(w, h, layers.map(([l, t]) => `${l}: ${t.join(', ')}`).join('. '), s));
+    writeFileSync(`assets/stack-${file}-${name}.svg`, svg(W, h, `${title}: ${items.join(', ')}`, s, '', 3));
   }
 
   // ---- contact, three small buttons ---------------------------------------
