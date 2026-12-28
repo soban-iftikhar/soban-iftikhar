@@ -1,11 +1,11 @@
 // The project cards, the stack and the contact buttons. Each card is taken from the code of its repo.
 // These change only when I edit them: node city/plates.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Iso, text, width, n, mix } from './iso.mjs';
 
 const themes = {
-  day: { bg: '#eef0ef', ink: '#14191c', soft: '#566165', grid: '#dce0df', a: '#ffffff', b: '#f1f3f3', c: '#d5dbdb', flow: '#7d888b', edge: '#5f6a6e', shadow: '#20272b', rim: '#d5dbda', accent: '#0b7a5c', on: '#ffffff', cast: .1, right: .24 },
-  night: { bg: '#101417', ink: '#f1f4f3', soft: '#a1adb1', grid: '#1b2125', a: '#6a777e', b: '#566269', c: '#414c52', flow: '#75838a', edge: '#0c1012', shadow: '#07090b', rim: '#313a40', accent: '#2bb088', on: '#0b1512', cast: .6, right: .42 },
+  day: { bg: '#f5f2f9', ink: '#1d1429', soft: '#64587a', grid: '#e8e0f2', a: '#d3bfee', flow: '#8d74b3', edge: '#6b4f96', shadow: '#2a1840', rim: '#d9ccea', accent: '#5f2f9e', on: '#ffffff', cast: .12, right: .26 },
+  night: { bg: '#130e1c', ink: '#f5f1fa', soft: '#aa9cc0', grid: '#1e172b', a: '#614797', flow: '#8a72b5', edge: '#0f0a17', shadow: '#08050d', rim: '#3a2d52', accent: '#b48cf2', on: '#1b0f2e', cast: .6, right: .4 },
 };
 
 // Every card shares one sheet: same size, same margins, same three sizes of type.
@@ -105,26 +105,33 @@ card('academic', 'Academic projects', 'Eight university projects in one reposito
   ],
 });
 
-// ---- the stack: a schedule set in type, one line per layer -----------------
-// No frame and no background, so it sits on the page like the text around it.
-const layers = [
-  ['Interface', ['React', 'Next.js', 'TypeScript', 'Tailwind']],
-  ['Services', ['Java', 'Spring Boot', 'Node', 'Express', 'Python', 'FastAPI']],
-  ['Data', ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis']],
-  ['Delivery', ['Docker', 'Kubernetes', 'Jenkins']],
-];
+// ---- the stack: official logos, one row per layer, no frame ----------------
+// Two sheets side by side on a desktop, one under the other on a phone.
+const logos = JSON.parse(readFileSync(new URL('./logos.json', import.meta.url)));
+// Marks that are black or very dark get their reversed version on a dark page.
+const onDark = {
+  'Express': a => `<g fill="#ffffff">${a}</g>`,
+  'Next.js': a => `<g fill="#ffffff">${a.replaceAll('stop-color="#fff"', 'stop-color="#000"')}</g>`,
+  'MySQL': a => a.replace(/#00618a/gi, '#5cb0d8'),
+};
+const sheets = {
+  'stack-app': [['Services', ['Java', 'Spring Boot', 'Node', 'Express', 'Python', 'FastAPI']], ['Interface', ['React', 'Next.js', 'TypeScript', 'Tailwind']]],
+  'stack-ops': [['Data', ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis']], ['Delivery', ['Docker', 'Kubernetes', 'Jenkins']]],
+};
 for (const [name, T] of Object.entries(themes)) {
-  const w = 1136, row = 74, h = layers.length * row + 2, size = 34, x0 = 206, core = ['Java', 'Spring Boot'];
-  let s = '';
-  layers.forEach(([layer, items], i) => {
-    const y = 1 + i * row, base = y + 49;
-    s += (i ? `<path d="M0 ${y}H${w}" stroke="${T.rim}" stroke-width="1.5"/>` : '') + text(layer, 34, base, 29, { fill: T.soft });
-    let x = x0;
-    for (const t of items) { s += text(t, x, base, size, { font: 'display', fill: core.includes(t) ? T.accent : T.ink }); x += width(t, size, 'display') + 30; }
-    if (x - 30 > w) console.warn('stack line too long: ' + layer);
-  });
-  s += `<path d="M9 38V${h - 38}" stroke="${T.flow}" stroke-width="2"/>` + layers.map((_, i) => `<circle cx="9" cy="${38 + i * row}" r="5" fill="${T.flow}"/>`).join('') + `<circle class="q" cx="9" cy="38" r="7" fill="${T.accent}"/>`;
-  writeFileSync(`assets/stack-${name}.svg`, svg(w, h, layers.map(([l, t]) => `${l}: ${t.join(', ')}`).join('. '), s, `.q{animation:q 7s cubic-bezier(.6,0,.4,1) infinite alternate}@keyframes q{0%,8%{transform:none}30%,36%{transform:translateY(${row}px)}58%,64%{transform:translateY(${2 * row}px)}90%,100%{transform:translateY(${3 * row}px)}}`));
+  for (const [file, layers] of Object.entries(sheets)) {
+    // README shows these at 491 and 345 wide, so both come out at one scale.
+    const app = file === 'stack-app', col = app ? 110 : 116, w = app ? 660 : 464, row = 150, h = layers.length * row, logo = 46;
+    const s = layers.map(([layer, items], i) => {
+      const y = i * row;
+      return text(layer, 0, y + 24, 19, { fill: T.soft }) + `<path d="M${n(width(layer, 19) + 14)} ${y + 18}H${w - 12}" stroke="${T.rim}" stroke-width="1.5"/>` + items.map((t, k) => {
+        const [box, art] = logos[t], x = k * col, draw = name === 'night' && onDark[t] ? onDark[t](art) : art;
+        if (width(t, 17) > col - 6) console.warn('stack name too long: ' + t);
+        return `<svg x="${x}" y="${y + 46}" width="${logo}" height="${logo}" viewBox="${box}">${draw}</svg>` + text(t, x, y + 118, 17, { fill: T.ink });
+      }).join('');
+    }).join('');
+    writeFileSync(`assets/${file}-${name}.svg`, svg(w, h, layers.map(([l, t]) => `${l}: ${t.join(', ')}`).join('. '), s));
+  }
 
   // ---- contact, three small buttons ---------------------------------------
   [['portfolio', 'Portfolio', 'M0 1h17v13H0zM0 5h17'], ['linkedin', 'LinkedIn', 'M1 6v8M1 1.500v.1M6 14V6M6 9.500C6 5 14 4 14 9.500V14'], ['email', 'Email', 'M0 1h17v13H0zM0 1.500l8.500 7 8.500-7']].forEach(([file, label, mark], i) => {

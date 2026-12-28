@@ -8,7 +8,7 @@
 
 I design backend systems and build them through to the interface, mostly in Java with Spring Boot, Python and Node. I study at COMSATS University Islamabad.
 
-The city is my year on GitHub. Each sector is a month and each building is a day, taller when more got done. It is redrawn every morning.
+The city is my year on GitHub. Each sector is a month and each building is a day, taller when more got done. The gold one is my busiest day. It is redrawn every morning.
 
 ## Projects
 
@@ -21,4 +21,7 @@ The city is my year on GitHub. Each sector is a month and each building is a day
 
 ## Stack
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-night.svg"><img width="100%" src="assets/stack-day.svg" alt="Interface: React, Next.js, TypeScript, Tailwind. Services: Java, Spring Boot, Node, Express, Python, FastAPI. Data: PostgreSQL, MySQL, MongoDB, Redis. Delivery: Docker, Kubernetes, Jenkins."></picture>
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-app-night.svg"><img width="491" src="assets/stack-app-day.svg" alt="Services: Java, Spring Boot, Node, Express, Python, FastAPI. Interface: React, Next.js, TypeScript, Tailwind."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-ops-night.svg"><img width="345" src="assets/stack-ops-day.svg" alt="Data: PostgreSQL, MySQL, MongoDB, Redis. Delivery: Docker, Kubernetes, Jenkins."></picture>
+</p>
