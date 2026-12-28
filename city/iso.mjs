@@ -80,7 +80,7 @@ const rect = (a, z, a2, z2) => [[a, z], [a2, z], [a2, z2], [a, z2]];
 const wheel = (a, r) => Array.from({ length: 10 }, (_, i) => [a + r * Math.cos(i * Math.PI / 5), r + r * Math.sin(i * Math.PI / 5)]);
 
 // The auto-rickshaw. Front is +a. Roughly 2.2 long, 1.2 wide, 1.6 high.
-export const rickshaw = ({ body = '#e0452b', roof = '#f3f4f3', trim = '#b8341d', glass = '#c9d0d1' } = {}) => [
+export const rickshaw = ({ body = '#0b7a5c', roof = '#f3f4f3', trim = '#075a44', glass = '#c9d0d1' } = {}) => [
   { prof: wheel(-.68, .24), b0: -.6, b1: -.42, c: '#23262e', order: -.6 },
   { prof: wheel(-.68, .24), b0: .42, b1: .6, c: '#23262e', order: .1 },
   { prof: wheel(.82, .22), b0: -.09, b1: .09, c: '#23262e', order: -.2 },

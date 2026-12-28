@@ -5,7 +5,7 @@ Plain Node, no dependencies.
 - `iso.mjs`: the isometric drawing kit
 - `city.mjs`: turns a year of contributions into the city
 - `build.mjs`: fetches the data and writes `dist/`. Runs daily in `.github/workflows/city.yml`
-- `plates.mjs`: the system drawings, the stack and the contact plates. Run `node city/plates.mjs` after editing
+- `plates.mjs`: the project cards, the stack and the contact buttons. Run `node city/plates.mjs` after editing
 - `glyphs.json`: letter outlines from [Archivo](https://github.com/Omnibus-Type/Archivo) and [Overpass](https://github.com/RedHatOfficial/Overpass), both under the SIL Open Font License 1.1
 
 To draw it locally: `GITHUB_TOKEN=$(gh auth token) node city/build.mjs`

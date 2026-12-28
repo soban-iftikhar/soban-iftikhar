@@ -2,17 +2,17 @@
 // One sector is one month, one building is one day, and height is how much got done.
 import { Iso, text, width, n, mix, rickshaw, lorry, car } from './iso.mjs';
 
-const W = 1280, H = 890, U = 19, OX = 520, OY = 292;
+const W = 1280, H = 800, U = 17, OX = 548, OY = 268;
 const AVE = 2, COLS = 4, ROWS = 3, SW = 7, SD = 6;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const day = {
   bg: '#eef0ef', hill: '#aab3b4', road: '#dde1e0', lane: '#aeb7b8', slab: '#f7f8f8', plot: '#e6e9e8', tree: '#b9c2bf', ink: '#14191c', soft: '#5c676b',
-  shadow: '#20272b', edge: '#7d888b', walls: ['#ffffff', '#fbfbfa', '#f3f5f4', '#e9edec', '#dfe4e4'], glass: '#a9b3b6', lit: null, accent: '#e0452b',
+  shadow: '#20272b', edge: '#7d888b', walls: ['#ffffff', '#fbfbfa', '#f3f5f4', '#e9edec', '#dfe4e4'], glass: '#a9b3b6', lit: null, accent: '#0b7a5c', trim: '#075a44',
 };
 const night = {
   bg: '#101417', hill: '#3a454a', road: '#1a2024', lane: '#455156', slab: '#20272b', plot: '#1a2023', tree: '#34423f', ink: '#f1f4f3', soft: '#98a4a8',
-  shadow: '#07090b', edge: '#0c1012', walls: ['#56626a', '#4b565d', '#434e54', '#5f6b71', '#3c464c'], glass: '#20282c', lit: '#f0d6a2', accent: '#f0563a',
+  shadow: '#07090b', edge: '#0c1012', walls: ['#56626a', '#4b565d', '#434e54', '#5f6b71', '#3c464c'], glass: '#20282c', lit: '#f0d6a2', accent: '#2bb088', trim: '#1d8465',
 };
 
 const rand = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
@@ -85,8 +85,8 @@ export function city(days, total, { dark = false } = {}) {
   };
   const post = i => {
     const c = i % COLS, r = Math.floor(i / COLS), [a, b] = g.p(colX(c) - .3, rowY(r) + SD + .3, .1);
-    const label = MONTHS[months[i][1]], w = width(label, 19);
-    return `<path d="M${n(a)} ${n(b)}v-34" stroke="${T.ink}" stroke-width="1"/><circle cx="${n(a)}" cy="${n(b)}" r="2.2" fill="${T.ink}"/><rect x="${n(a - w - 14)}" y="${n(b - 56)}" width="${n(w + 14)}" height="23" fill="${T.bg}" stroke="${T.ink}" stroke-width="1"/>` + text(label, a - 7, b - 38, 19, { fill: T.ink, anchor: 'end' });
+    const label = MONTHS[months[i][1]], w = width(label, 21);
+    return `<path d="M${n(a)} ${n(b)}v-34" stroke="${T.ink}" stroke-width="1"/><circle cx="${n(a)}" cy="${n(b)}" r="2.2" fill="${T.ink}"/><rect x="${n(a - w - 14)}" y="${n(b - 56)}" width="${n(w + 14)}" height="25" fill="${T.bg}" stroke="${T.ink}" stroke-width="1"/>` + text(label, a - 7, b - 37, 21, { fill: T.ink, anchor: 'end' });
   };
 
   // ---- traffic, on the left as it should be -------------------------------
@@ -106,7 +106,7 @@ export function city(days, total, { dark = false } = {}) {
     css.push(`@keyframes r${i}{0%,${f(Math.max(0, t0 - .01))}%{opacity:${i ? 0 : 1};${mv(A)}}${f(t0)}%{opacity:1;${mv(A)}}${f(t1 - .01)}%{opacity:1;${mv(B)}}${f(Math.min(100, t1))}%,100%{opacity:0;${mv(B)}}}`);
     const rest = s.a.map((v, k) => v + (s.b[k] - v) * .55), q = g.p(...rest);
     css.push(`.r${i}{opacity:${i === 4 ? 1 : 0};${mv(q)};animation:r${i} ${LOOP}s linear -${n(LOOP * .62)}s infinite}`);
-    put(where[i], `<g class="r${i}">${g.model(rickshaw({ body: T.accent, roof: dark ? '#c9d0d1' : '#f6f7f7' }), 0, 0, 0, s.h, .98)}</g>`);
+    put(where[i], `<g class="r${i}">${g.model(rickshaw({ body: T.accent, trim: T.trim, roof: dark ? '#c9d0d1' : '#f6f7f7' }), 0, 0, 0, s.h, .98)}</g>`);
   });
   const drive = (name, parts, y, x0, x1, secs, delay, key) => {
     const h = x1 > x0 ? 0 : 2, Y = y + (h ? lane : -lane), A = g.p(x0, Y), B = g.p(x1, Y), [ox, oy] = g.p(0, 0), m = q => `transform:translate(${n(q[0] - ox)}px,${n(q[1] - oy)}px)`;
@@ -123,8 +123,9 @@ export function city(days, total, { dark = false } = {}) {
     town += layer['y' + (r + 1)] || '';
   }
   // The ring road to the east runs behind nothing, the southern one in front of everything.
-  for (let i = 0; i < 12; i++) town += post(i);
   town += (layer.xE || '') + (layer.yS || '');
+  // Signs go last, so no lorry ever parks in front of a month.
+  for (let i = 0; i < 12; i++) town += post(i);
 
   // ---- hills, mosque, sky -------------------------------------------------
   const ridge = k => {
@@ -138,7 +139,7 @@ export function city(days, total, { dark = false } = {}) {
   };
   const hills = Array.from({ length: 15 }, (_, k) => ridge(k)).join('');
   const mosque = (() => {
-    const cx = 1000, b = 404, w = dark ? '#aab5b8' : '#ffffff', s1 = mix(w, T.shadow, .1), s2 = mix(w, T.shadow, .26);
+    const cx = 1000, b = 384, w = dark ? '#aab5b8' : '#ffffff', s1 = mix(w, T.shadow, .1), s2 = mix(w, T.shadow, .26);
     const mn = (x, h) => `<path fill="${w}" d="M${x - 4} ${b}V${b - h}h4V${b}z"/><path fill="${s2}" d="M${x} ${b}V${b - h}h4V${b}z"/><path fill="${s1}" d="M${x - 5.5} ${b - h * .84}h11v5h-11z"/><path fill="${w}" d="M${x - 4} ${b - h}L${x} ${b - h - 38}V${b - h}z"/><path fill="${s2}" d="M${x + 4} ${b - h}L${x} ${b - h - 38}V${b - h}z"/>`;
     return `<g stroke="${T.edge}" stroke-width=".6" stroke-linejoin="round">` + mn(cx - 78, 142) + mn(cx + 78, 142)
       + `<path fill="${s1}" d="M${cx - 112} ${b}L${cx - 60} ${b - 34} ${cx} ${b - 112} ${cx + 60} ${b - 34} ${cx + 112} ${b}Z"/>`
@@ -150,11 +151,11 @@ export function city(days, total, { dark = false } = {}) {
 
   const words = text('Muhammad Soban', 56, 122, 92, { font: 'display', fill: T.ink })
     + text('Systems design and full-stack engineering', 59, 172, 32, { fill: T.soft })
-    + text(total.toLocaleString('en-US'), 56, 762, 60, { font: 'display', fill: T.ink })
-    + text('contributions in the last year.', 58, 802, 28, { fill: T.soft })
-    + text('One building for every day.', 58, 838, 28, { fill: T.soft })
-    + `<path fill="${T.accent}" d="M${n(W - 56 - width(`Tallest: ${bd} ${MONTHS[bm - 1]}, ${best.count}`, 28) - 26)} 822h15v15h-15z"/>`
-    + text(`Tallest: ${bd} ${MONTHS[bm - 1]}, ${best.count}`, W - 56, 838, 28, { fill: T.soft, anchor: 'end' });
+    + text(total.toLocaleString('en-US'), 56, 676, 60, { font: 'display', fill: T.ink })
+    + text('contributions in the last year.', 58, 715, 28, { fill: T.soft })
+    + text('One building for every day.', 58, 750, 28, { fill: T.soft })
+    + `<path fill="${T.accent}" d="M${n(W - 56 - width(`Tallest: ${bd} ${MONTHS[bm - 1]}, ${best.count}`, 28) - 26)} 734h15v15h-15z"/>`
+    + text(`Tallest: ${bd} ${MONTHS[bm - 1]}, ${best.count}`, W - 56, 750, 28, { fill: T.soft, anchor: 'end' });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Muhammad Soban. A city built from ${total} contributions."><defs><clipPath id="k"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><style>`
     + `.b{transform-box:fill-box;transform-origin:50% 100%;animation:up .7s cubic-bezier(.2,.7,.2,1) backwards}@keyframes up{from{transform:scaleY(.3)}}.hook{animation:hook 6s ease-in-out infinite alternate}@keyframes hook{to{transform:translate(12px,-22px)}}${css.join('')}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>`
